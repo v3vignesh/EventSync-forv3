@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import live_bar %}
+{% block title %}Analytics{% endblock %}
+{% block page %}analytics{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Attendance analytics</h1><p>Session analytics computed from check-ins and the audit trail.</p></div>
+  <div class="row"><select id="event-filter" aria-label="Event"><option value="">All events</option>{% for e in events %}<option value="{{ e.id }}" {% if event_id==e.id %}selected{% endif %}>{{ e.name }}</option>{% endfor %}</select>{{ live_bar() }}</div></div>
+<section class="grid g4">
+  <div class="glass stat"><div class="label">Participants</div><div class="value" data-stat="registered_participants">0</div></div>
+  <div class="glass stat accent"><div class="label">Checked in</div><div class="value" data-stat="checked_in_participants">0</div></div>
+  <div class="glass stat"><div class="label">Total check-ins</div><div class="value" data-stat="total_checkins">0</div></div>
+  <div class="glass stat"><div class="label">Attendance rate</div><div class="value"><span data-stat="attendance_pct">0</span><span class="unit">%</span></div></div>
+</section>
+<section class="grid g2" style="margin-top:18px">
+  <div class="glass card"><h2>Check-ins · last hour</h2><svg id="chart-recent" class="chart" role="img" aria-label="Check-ins in the last hour"></svg></div>
+  <div class="glass card"><h2>Check-ins · last 12 hours</h2><svg id="chart-hourly" class="chart" role="img" aria-label="Check-ins per hour"></svg></div>
+  <div class="glass card"><h2>Session fill &amp; show-up</h2><div id="by-session"></div></div>
+  <div class="grid" style="align-content:start">
+    <div class="glass card"><h2>Volunteer throughput</h2><div id="by-volunteer"></div></div>
+    <div class="glass card"><h2>Refused attempts</h2><div id="failures"></div></div>
+  </div>
+</section>
+{% endblock %}

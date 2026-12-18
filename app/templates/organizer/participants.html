@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import pagination, empty %}
+{% block title %}Participants{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Participant management</h1><p>Search, register, issue codes &amp; tokens, and manage your team.</p></div>
+  <div class="row"><a class="btn" href="{{ url_for('organizer.export_attendance', event_id=event_id, session_id=session_id) }}">Export attendance CSV</a></div></div>
+
+<form class="glass card filters reveal" method="get" aria-label="Participant search">
+  <div class="field" style="flex:2"><label for="q">Search name, email, organisation or code</label><input id="q" name="q" value="{{ q }}" placeholder="e.g. Asha or ES01-7KQ2"></div>
+  <div class="field"><label>Event</label><select name="event_id"><option value="">Any</option>{% for e in events %}<option value="{{ e.id }}" {% if event_id==e.id %}selected{% endif %}>{{ e.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Session</label><select name="session_id"><option value="">Any</option>{% for s in all_sessions %}<option value="{{ s.id }}" {% if session_id==s.id %}selected{% endif %}>{{ s.title }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Status</label><select name="status"><option value="">Any</option><option value="checked_in" {% if status=='checked_in' %}selected{% endif %}>Checked in</option><option value="pending" {% if status=='pending' %}selected{% endif %}>Registered, not checked in</option></select></div>
+  <button class="btn primary" type="submit">Search</button><a class="btn ghost" href="{{ url_for('organizer.participants') }}">Reset</a>
+</form>
+
+<section class="glass card reveal" style="margin-top:18px"><h2>Participants <span class="badge">{{ pager.total }}</span></h2>
+  {% if items %}<div class="table-wrap"><table><thead><tr><th>Participant</th><th>Codes</th><th>Registrations</th><th>Actions</th></tr></thead><tbody>
+  {% for p in items %}{% set done = p.checkins|map(attribute='session_id')|list %}
+  <tr><td><strong>{{ p.user.name }}</strong><div class="muted">{{ p.user.email }}{% if p.organization %} · {{ p.organization }}{% endif %}</div></td>
+    <td>{% for c in p.codes %}<div><span class="badge mono">{{ c.code }}</span> <small class="muted">{{ c.event.name }}</small></div>{% else %}<span class="muted">—</span>{% endfor %}</td>
+    <td>{% for r in p.registrations %}<div class="row" style="margin-bottom:4px"><span class="badge {% if r.session_id in done %}gold{% endif %}">{{ r.session.title }}{% if r.session_id in done %} ✓{% endif %}</span>
+      {% if r.session_id not in done %}<form method="post" action="{{ url_for('organizer.registration_delete', rid=r.id) }}" data-confirm="Cancel this registration?" data-confirm-text="Cancel registration" data-danger><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm ghost" type="submit" aria-label="Cancel registration">✕</button></form>{% endif %}</div>{% else %}<span class="muted">None</span>{% endfor %}</td>
+    <td><details><summary class="btn sm">Manage</summary><div class="stack" style="margin-top:10px;min-width:260px">
+      <form method="post" action="{{ url_for('organizer.participant_register', pid=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="session_id" aria-label="Session to register">{% for s in all_sessions if s.is_active %}<option value="{{ s.id }}">{{ s.title }}</option>{% endfor %}</select><button class="btn sm" type="submit">Register</button></form>
+      <form method="post" action="{{ url_for('organizer.participant_token', pid=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="session_id" aria-label="Session for token">{% for r in p.registrations if r.session_id not in done %}<option value="{{ r.session_id }}">{{ r.session.title }}</option>{% else %}<option value="">No pending sessions</option>{% endfor %}</select><button class="btn sm primary" type="submit">Issue token</button></form>
+      <form method="post" action="{{ url_for('organizer.participant_code', pid=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="event_id" aria-label="Event for code">{% for e in events %}<option value="{{ e.id }}">{{ e.name }}</option>{% endfor %}</select><button class="btn sm" type="submit">Get code</button><button class="btn sm" type="submit" name="regenerate" value="1" data-nothing>New code</button></form>
+    </div></details></td></tr>
+  {% endfor %}</tbody></table></div>{{ pagination(pager) }}
+  {% else %}{{ empty("No participants found", "Try a different search, or wait for people to register.") }}{% endif %}
+</section>
+
+<section class="glass card reveal" style="margin-top:18px"><h2>Check-in tokens <small class="muted">latest 15</small></h2>
+  {% if token_rows %}<div class="table-wrap"><table><thead><tr><th>Token</th><th>Participant</th><th>Session</th><th>Status</th><th>Expires</th><th></th></tr></thead><tbody>
+  {% for t in token_rows %}{% set st = t.status(now) %}<tr><td class="mono"><strong>{{ t.display }}</strong></td><td>{{ t.participant.user.name }}</td><td>{{ t.session.title }}</td>
+    <td><span class="badge {% if st=='active' %}gold{% elif st in ('revoked',) %}bad{% endif %}">{{ st|title }}</span></td><td>{{ ts(t.expires_at, 'time') }}</td>
+    <td>{% if st=='active' %}<form method="post" action="{{ url_for('organizer.token_revoke', tid=t.id) }}" data-confirm="Revoke token {{ t.display }}?" data-confirm-text="Revoke" data-danger><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm danger" type="submit">Revoke</button></form>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}{{ empty("No tokens issued", "Tokens appear when participants or organizers issue them.") }}{% endif %}
+</section>
+
+<section class="grid g2" id="team" style="margin-top:18px">
+  <div class="glass card reveal"><h2>Team accounts</h2>
+    <div class="table-wrap"><table><tbody>{% for u in team %}<tr><td><strong>{{ u.name }}</strong><div class="muted">{{ u.email }}</div></td><td><span class="badge {% if u.role=='organizer' %}ice{% endif %}">{{ u.role|title }}</span></td>
+      <td>{% if u.id != current_user.id %}<form method="post" action="{{ url_for('organizer.user_toggle', uid=u.id) }}" data-confirm="{{ 'Deactivate' if u.is_active else 'Reactivate' }} {{ u.name }}?" data-confirm-text="{{ 'Deactivate' if u.is_active else 'Reactivate' }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm" type="submit">{{ 'Deactivate' if u.is_active else 'Activate' }}</button></form>{% else %}<span class="muted">You</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="glass card reveal" style="--i:2"><h2>Add volunteer / organizer</h2>
+    <form method="post" action="{{ url_for('organizer.team_create') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid"><div class="field"><label>Name</label><input name="name" required></div><div class="field"><label>Email</label><input name="email" type="email" required></div>
+      <div class="field"><label>Temporary password</label><input name="password" type="password" minlength="8" required autocomplete="new-password"></div>
+      <div class="field"><label>Role</label><select name="role"><option value="volunteer">Volunteer</option><option value="organizer">Organizer</option></select></div></div>
+      <button class="btn primary" type="submit">Create account</button></form></div>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import live_bar %}
+{% block title %}Live check-in{% endblock %}
+{% block page %}checkin{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Live check-in</h1><p>Enter the participant's token and confirm the session.</p></div>{{ live_bar() }}</div>
+<script type="application/json" id="session-data">{{ sessions|tojson }}</script>
+<div class="grid g2">
+  <section class="glass card reveal">
+    {% if sessions %}
+    <form id="checkin-form" autocomplete="off" data-live-form>
+      <div class="field"><label for="session">Workshop session</label>
+        <select id="session" required>{% for s in sessions %}<option value="{{ s.id }}" {% if preselect==s.id %}selected{% endif %}>{{ s.title }} — {{ s.event }}</option>{% endfor %}</select><small id="seat-info" class="muted"></small></div>
+      <div class="field"><label for="token">Check-in token</label><input id="token" class="token-input" inputmode="text" maxlength="9" placeholder="XXXX-XXXX" required aria-describedby="seat-info"></div>
+      <button class="btn primary lg" type="submit" style="width:100%">Validate &amp; check in</button>
+    </form>
+    <div id="result" class="result glass" style="margin-top:18px" role="status" aria-live="assertive"><p class="muted">Results appear here.</p></div>
+    {% else %}{% from "partials/macros.html" import empty %}{{ empty("No active sessions", "An organizer needs to create or activate a session.") }}{% endif %}
+  </section>
+  <div class="grid" style="align-content:start">
+    <section class="glass card reveal" style="--i:2"><h2>Find a participant</h2><div class="field"><input id="lookup" type="search" placeholder="Name, email or participant code" aria-label="Find a participant"></div><div id="lookup-results"></div></section>
+    <section class="glass card reveal" style="--i:3"><h2>Recent check-ins</h2><div id="recent"></div></section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import event_fields, empty %}
+{% block title %}Events{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Event management</h1><p>Create and manage the events that host your workshop sessions.</p></div></div>
+<div class="grid g-main">
+  <div class="glass card reveal"><h2>All events</h2>
+    {% if events %}<div class="table-wrap"><table><thead><tr><th>Event</th><th>When</th><th>Sessions</th><th></th></tr></thead><tbody>
+      {% for e in events %}<tr><td><strong>{{ e.name }}</strong><div class="muted">{{ e.venue or '—' }}</div></td>
+        <td>{{ e.starts_at|pretty }}<div class="muted">to {{ e.ends_at|pretty }}</div></td>
+        <td><a href="{{ url_for('organizer.sessions', event_id=e.id) }}">{{ counts.get(e.id, 0) }}</a></td>
+        <td><div class="row"><a class="btn sm" href="{{ url_for('organizer.event_edit', event_id=e.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('organizer.event_delete', event_id=e.id) }}" data-confirm="Delete “{{ e.name }}” and all of its sessions, registrations and attendance? This cannot be undone." data-confirm-text="Delete event" data-danger>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm danger" type="submit">Delete</button></form></div></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}{{ empty("No events yet", "Create your first event using the form.") }}{% endif %}
+  </div>
+  <div class="glass card reveal" style="--i:2"><h2>New event</h2>
+    <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{{ event_fields() }}<button class="btn primary" type="submit">Create event</button></form></div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% macro pagination(p) %}
+{% if p.pages > 1 %}
+<div class="pager">
+  {% set args = request.args.to_dict() %}
+  {% if p.page > 1 %}<a class="btn sm" href="{{ url_for(request.endpoint, **dict(args, page=p.page-1)) }}">← Previous</a>{% endif %}
+  <span class="muted">Page {{ p.page }} of {{ p.pages }} · {{ p.total }} records</span>
+  {% if p.page < p.pages %}<a class="btn sm" href="{{ url_for(request.endpoint, **dict(args, page=p.page+1)) }}">Next →</a>{% endif %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro live_bar() %}
+<div class="row">
+  <span class="conn" id="conn" data-state="connecting"><span class="dot"></span><span data-label>Connecting…</span></span>
+  <span class="muted" style="font-size:.84rem">Last updated <span id="last-updated" class="mono">—</span></span>
+</div>
+{% endmacro %}
+
+{% macro empty(title, text) %}
+<div class="empty"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="26" stroke="#c9d3e1" stroke-opacity=".5" stroke-width="2" stroke-dasharray="4 5"/><path d="M21 33l8 8 15-17" stroke="#ffc94d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>{{ title }}</h3><p>{{ text }}</p></div>
+{% endmacro %}
+
+{% macro event_fields(ev=None) %}
+<div class="form-grid">
+  <div class="field"><label>Event name</label><input name="name" required minlength="3" maxlength="120" value="{{ ev.name if ev else '' }}"></div>
+  <div class="field"><label>Venue</label><input name="venue" maxlength="160" value="{{ ev.venue or '' if ev else '' }}"></div>
+  <div class="field"><label>Starts</label><input name="starts_at" type="datetime-local" required value="{{ ev.starts_at|dtlocal if ev else '' }}"></div>
+  <div class="field"><label>Ends</label><input name="ends_at" type="datetime-local" required value="{{ ev.ends_at|dtlocal if ev else '' }}"></div>
+</div>
+<div class="field"><label>Description</label><textarea name="description" rows="3" maxlength="2000">{{ ev.description or '' if ev else '' }}</textarea></div>
+{% endmacro %}
+
+{% macro session_fields(events, s=None, selected_event=None) %}
+<div class="form-grid">
+  <div class="field"><label>Event</label>
+    <select name="event_id" required>{% for e in events %}<option value="{{ e.id }}" {% if (s and s.event_id==e.id) or (not s and selected_event==e.id) %}selected{% endif %}>{{ e.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Session title</label><input name="title" required minlength="3" maxlength="140" value="{{ s.title if s else '' }}"></div>
+  <div class="field"><label>Speaker</label><input name="speaker" maxlength="120" value="{{ s.speaker or '' if s else '' }}"></div>
+  <div class="field"><label>Room</label><input name="room" maxlength="80" value="{{ s.room or '' if s else '' }}"></div>
+  <div class="field"><label>Starts</label><input name="starts_at" type="datetime-local" required value="{{ s.starts_at|dtlocal if s else '' }}"></div>
+  <div class="field"><label>Ends</label><input name="ends_at" type="datetime-local" required value="{{ s.ends_at|dtlocal if s else '' }}"></div>
+  <div class="field"><label>Seat capacity</label><input name="capacity" type="number" min="1" max="10000" required value="{{ s.capacity if s else 30 }}"></div>
+  <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" name="is_active" {% if not s or s.is_active %}checked{% endif %}> Session is active</label></div>
+</div>
+{% endmacro %}

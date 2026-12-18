@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block shell %}
+<main class="auth"><div class="glass auth-card">
+  <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5L19 7"/></svg></span>EventSync</div>
+  <p class="lead">Create your participant account</p>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="name">Full name</label><input id="name" name="name" value="{{ form.get('name','') }}" required maxlength="120" autocomplete="name"></div>
+    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ form.get('email','') }}" required autocomplete="email"></div>
+    <div class="field"><label for="organization">College / organisation <small>(optional)</small></label><input id="organization" name="organization" value="{{ form.get('organization','') }}" maxlength="160"></div>
+    <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required minlength="8" autocomplete="new-password"><small>8+ characters with a letter and a number.</small></div>
+    <div class="field"><label for="confirm">Confirm password</label><input id="confirm" name="confirm" type="password" required autocomplete="new-password"></div>
+    <button class="btn primary lg" style="width:100%" type="submit">Create account</button>
+  </form>
+  <p class="lead" style="margin:18px 0 0">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+</div></main>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block shell %}
+<main class="shell error-page"><div class="glass card" style="max-width:520px">
+  <div class="code">{{ status }}</div><h1>{{ title }}</h1><p class="muted">{{ message }}</p>
+  <a class="btn primary" href="{{ url_for('auth.index') }}">Back to safety</a>
+</div></main>
+{% endblock %}

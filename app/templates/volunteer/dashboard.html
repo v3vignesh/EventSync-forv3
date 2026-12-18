@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import empty %}
+{% block title %}Volunteer dashboard{% endblock %}
+{% block page %}dashboard{% endblock %}
+{% block content %}
+{% set checkin_links = true %}
+{% set events = [] %}
+{% set dash_title = 'Volunteer dashboard' %}
+<div class="glass card reveal row spread" style="margin-bottom:18px">
+  <div><h2 style="margin:0">Ready to check people in, {{ current_user.name.split()[0] }}?</h2><p class="muted" style="margin:0">Validate a participant's short-lived token against the right session.</p></div>
+  <a class="btn primary lg" href="{{ url_for('volunteer.checkin') }}">Open live check-in</a>
+</div>
+{% include "partials/dashboard_body.html" %}
+<section class="glass card reveal" style="margin-top:18px"><h2>My recent check-ins</h2>
+  {% if mine %}<ul class="feed">{% for r in mine %}<li><div><strong>{{ r.participant }}</strong><div class="muted">{{ r.session }}</div></div><time class="ts mono muted" data-fmt="time" datetime="{{ r.at }}">{{ r.at }}</time></li>{% endfor %}</ul>
+  {% else %}{{ empty("Nothing yet", "Check-ins you confirm will be listed here.") }}{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import session_fields, empty %}
+{% block title %}Sessions{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Workshop sessions</h1><p>Configure sessions and seat capacity. Remaining seats are derived from real check-ins.</p></div>
+  <form method="get" class="row"><select name="event_id" data-autosubmit aria-label="Filter by event"><option value="">All events</option>{% for e in events %}<option value="{{ e.id }}" {% if event_id==e.id %}selected{% endif %}>{{ e.name }}</option>{% endfor %}</select></form></div>
+<div class="grid g-main">
+  <div class="glass card reveal"><h2>Sessions</h2>
+    {% if rows %}<div class="table-wrap"><table><thead><tr><th>Session</th><th>Capacity</th><th>Attendance</th><th>Status</th><th></th></tr></thead><tbody>
+      {% for r in rows %}<tr><td><strong>{{ r.title }}</strong><div class="muted">{{ r.event }} · {{ r.starts_at }}{% if r.room %} · {{ r.room }}{% endif %}</div></td>
+        <td>{{ r.capacity }}</td>
+        <td style="min-width:150px"><div class="bar {% if r.state=='full' %}full{% endif %}"><i data-bar="{{ [r.fill_pct,100]|min / 100 }}"></i></div><small>{{ r.checked_in }} in · {{ r.remaining }} left · {{ r.registered }} reg.</small></td>
+        <td>{% if not r.is_active %}<span class="badge">Inactive</span>{% elif r.state=='full' %}<span class="badge gold">Full</span>{% elif r.state=='filling' %}<span class="badge ice">Filling fast</span>{% else %}<span class="badge">Open</span>{% endif %}</td>
+        <td><div class="row"><a class="btn sm" href="{{ url_for('organizer.session_edit', session_id=r.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('organizer.session_delete', session_id=r.id) }}" data-confirm="Delete “{{ r.title }}” including its registrations and attendance?" data-confirm-text="Delete session" data-danger>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm danger" type="submit">Delete</button></form></div></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}{{ empty("No sessions yet", "Add a workshop session with the form.") }}{% endif %}
+  </div>
+  <div class="glass card reveal" style="--i:2"><h2>New session</h2>
+    {% if events %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{{ session_fields(events, none, event_id) }}<button class="btn primary" type="submit">Create session</button></form>
+    {% else %}{{ empty("Create an event first", "Sessions belong to an event.") }}{% endif %}</div>
+</div>
+{% endblock %}

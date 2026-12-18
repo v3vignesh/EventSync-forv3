@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="theme-color" content="#1c0a2d">
+  <title>{% block title %}EventSync{% endblock %} · EventSync</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body data-page="{% block page %}{% endblock %}">
+  <div class="atmos" aria-hidden="true">
+    <span class="orb o1"></span><span class="orb o2"></span>
+    {% for b in [(60,8,30,22,0),(36,22,-20,30,-6),(90,38,40,34,-12),(28,55,-30,24,-3),(70,70,25,38,-18),(44,86,-15,28,-9),(110,92,35,42,-22)] %}
+    <span class="bubble" style="width:{{ b[0] }}px;height:{{ b[0] }}px;left:{{ b[1] }}%;--dx:{{ b[2] }}px;--t:{{ b[3] }}s;--dl:{{ b[4] }}s"></span>
+    {% endfor %}
+  </div>
+  <div id="flash" hidden>{% for cat, msg in get_flashed_messages(with_categories=true) %}<span data-type="{{ cat }}" data-msg="{{ msg }}"></span>{% endfor %}</div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  {% block shell %}
+  {% set nav = {
+    'organizer': [('Dashboard','organizer.dashboard'),('Events','organizer.events'),('Sessions','organizer.sessions'),('Participants','organizer.participants'),('Check-in','volunteer.checkin'),('Analytics','organizer.analytics'),('Audit','organizer.audit_log')],
+    'volunteer': [('Dashboard','volunteer.dashboard'),('Check-in','volunteer.checkin')],
+    'participant': [('My workshops','participant.dashboard')]
+  }[current_user.role] %}
+  <header class="nav glass">
+    <a class="brand" href="{{ url_for('auth.index') }}"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5L19 7"/></svg></span><span>EventSync</span></a>
+    <nav class="nav-links" aria-label="Main">
+      {% for label, ep in nav %}<a href="{{ url_for(ep) }}" {% if request.endpoint == ep %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+    </nav>
+    <div class="nav-right">
+      <button class="btn sm ghost" type="button" data-open-cmd aria-label="Open command menu"><span class="kbd">Ctrl K</span></button>
+      <a class="avatar" href="{{ url_for('auth.profile') }}" title="Profile &amp; settings" aria-label="Profile and settings">{{ current_user.name[:1]|upper }}</a>
+      <form method="post" action="{{ url_for('auth.logout') }}" data-confirm="Sign out of EventSync?" data-confirm-text="Sign out">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn sm" type="submit">Sign out</button>
+      </form>
+    </div>
+  </header>
+  <main class="shell" id="main">{% block content %}{% endblock %}</main>
+
+  <script type="application/json" id="cmd-items">{{ command_items(nav)|tojson }}</script>
+  {% endblock %}
+
+  <dialog id="confirm-dialog" aria-labelledby="cd-title"><div class="glass dlg"><h2 id="cd-title">Please confirm</h2><p data-msg></p>
+    <div class="actions"><button class="btn" type="button" data-cancel>Cancel</button><button class="btn primary" type="button" data-ok>Confirm</button></div></div></dialog>
+  <dialog id="cmd-dialog" aria-label="Command menu"><div class="glass dlg"><input class="cmd-input" type="text" placeholder="Jump to… (type to filter, ↑ ↓ Enter)" aria-label="Search commands" autocomplete="off"><ul class="cmd-list"></ul></div></dialog>
+  <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

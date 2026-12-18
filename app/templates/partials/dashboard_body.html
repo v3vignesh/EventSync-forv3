@@ -1,0 +1,37 @@
+{% from "partials/macros.html" import live_bar %}
+<div class="page-head">
+  <div><h1>{{ dash_title|default('Live dashboard') }}</h1><p>Real-time attendance straight from the database.</p></div>
+  {{ live_bar() }}
+</div>
+
+<section class="glass card filters reveal" aria-label="Search and filters">
+  <div class="field"><label for="event-filter">Event</label>
+    <select id="event-filter"><option value="">All events</option>{% for e in events %}<option value="{{ e.id }}">{{ e.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="q">Search sessions &amp; check-ins</label><input id="q" type="search" placeholder="Session, speaker, participant…"></div>
+  <div class="field"><label for="state-filter">Capacity</label>
+    <select id="state-filter"><option value="">Any</option><option value="open">Open</option><option value="filling">Filling fast</option><option value="full">Full</option></select></div>
+</section>
+
+<section class="grid g4" style="margin-top:18px" aria-label="Key figures">
+  <div class="glass stat reveal" style="--i:1"><div class="label">Registered participants</div><div class="value" data-stat="registered_participants" data-count="{{ stats.registered_participants }}">0</div><div class="sub">{{ stats.total_registrations }} session registrations</div></div>
+  <div class="glass stat accent reveal" style="--i:2"><div class="label">Checked in now</div><div class="value" data-stat="checked_in_participants" data-count="{{ stats.checked_in_participants }}">0</div><div class="sub">unique participants on site</div></div>
+  <div class="glass stat reveal" style="--i:3"><div class="label">Seats remaining</div><div class="value" data-stat="remaining_capacity" data-count="{{ stats.remaining_capacity }}">0</div><div class="sub" id="capacity-sub">of {{ stats.total_capacity }} seats in active sessions</div></div>
+  <div class="glass stat reveal" style="--i:4"><div class="label">Active sessions</div><div class="value" data-stat="active_sessions" data-count="{{ stats.active_sessions }}">0</div><div class="sub">open for check-in</div></div>
+</section>
+
+<section class="grid g-main" style="margin-top:18px">
+  <div class="glass card reveal" style="--i:5">
+    <h2>Live attendance graph
+      <span class="row"><span class="ring" id="pct-ring" style="--p:{{ [stats.attendance_pct,100]|min }}"><span><b data-stat="attendance_pct" data-decimals="1" data-count="{{ stats.attendance_pct }}">0</b>%</span></span></span></h2>
+    <p class="muted" style="font-size:.85rem">Check-ins per 5 minutes over the last hour · ring = attendance vs. registrations</p>
+    <svg id="chart" class="chart" role="img" aria-label="Check-ins over the last hour"></svg>
+    <p id="chart-empty" class="muted hidden" style="text-align:center">No check-ins in the last hour yet.</p>
+  </div>
+  <div class="glass card reveal" style="--i:6"><h2>Recent check-ins</h2><div id="recent"></div></div>
+</section>
+
+<h2 style="margin:28px 0 12px">Session-wise attendance</h2>
+<section id="sessions" class="grid g3" aria-live="polite"></section>
+{% if checkin_links %}<span id="checkin-links" hidden></span>{% endif %}
+
+<section class="glass card reveal" style="margin-top:18px"><h2>Real-time activity timeline</h2><div id="timeline"></div></section>

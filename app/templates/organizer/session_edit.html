@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import session_fields %}
+{% block title %}Edit session{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Edit session</h1><p>{{ s.title }}</p></div><a class="btn" href="{{ url_for('organizer.sessions') }}">← Back</a></div>
+<div class="glass card" style="max-width:760px"><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {{ session_fields(events, s) }}<button class="btn primary" type="submit">Save changes</button></form></div>
+{% endblock %}

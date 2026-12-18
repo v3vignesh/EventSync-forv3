@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import pagination, empty %}
+{% block title %}Audit history{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Audit history</h1><p>Every action: who, when, previous state, new state and result.</p></div>
+  <a class="btn" href="{{ url_for('organizer.export_audit', action=action, result=result, q=q) }}">Export CSV</a></div>
+<form class="glass card filters" method="get">
+  <div class="field" style="flex:2"><label for="q">Search actor, detail or reason</label><input id="q" name="q" value="{{ q }}"></div>
+  <div class="field"><label>Action</label><select name="action"><option value="">All</option>{% for a in actions %}<option {% if a==action %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Result</label><select name="result"><option value="">All</option><option value="success" {% if result=='success' %}selected{% endif %}>Success</option><option value="failure" {% if result=='failure' %}selected{% endif %}>Failure</option></select></div>
+  <button class="btn primary" type="submit">Filter</button>
+</form>
+<section class="glass card" style="margin-top:18px">
+  {% if items %}<div class="table-wrap"><table><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Previous</th><th>New</th><th>Result</th></tr></thead><tbody>
+  {% for a in items %}<tr><td>{{ ts(a.created_at) }}</td><td>{{ a.actor_name }}</td><td><strong>{{ a.action }}</strong>{% if a.detail %}<div class="muted">{{ a.detail }}</div>{% endif %}</td>
+    <td><code class="muted" style="font-size:.76rem;word-break:break-word">{{ a.previous_state or '—' }}</code></td><td><code class="muted" style="font-size:.76rem;word-break:break-word">{{ a.new_state or '—' }}</code></td>
+    <td><span class="badge {% if a.result=='failure' %}bad{% else %}gold{% endif %}">{{ a.result|title }}{% if a.reason %} · {{ a.reason }}{% endif %}</span></td></tr>{% endfor %}
+  </tbody></table></div>{{ pagination(pager) }}{% else %}{{ empty("No audit entries", "Nothing matches these filters.") }}{% endif %}
+</section>
+{% endblock %}

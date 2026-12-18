@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block shell %}
+<main class="auth"><div class="glass auth-card">
+  <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5L19 7"/></svg></span>EventSync</div>
+  <p class="lead">Live workshop check-in</p>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ email }}" autocomplete="username" required autofocus></div>
+    <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn primary lg" style="width:100%" type="submit">Sign in</button>
+  </form>
+  <p class="lead" style="margin:18px 0 0">New participant? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+  <div class="glass-flat demo"><b>Demo accounts</b> (after <span class="mono">flask seed</span>) — password <span class="mono">EventSync@123</span><br>
+    organizer@eventsync.test · volunteer@eventsync.test · asha@eventsync.test</div>
+</div></main>
+{% endblock %}

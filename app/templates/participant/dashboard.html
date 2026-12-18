@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import live_bar, empty %}
+{% block title %}My workshops{% endblock %}
+{% block page %}participant{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Hi {{ current_user.name.split()[0] }} 👋</h1><p>Your registrations, check-in status and tokens update live.</p></div>{{ live_bar() }}</div>
+{% if codes %}<section class="glass card reveal" style="margin-bottom:18px"><h2>Your participant codes</h2><div class="row">
+  {% for c in codes %}<div class="glass-flat" style="padding:12px 16px"><div class="mono" style="font-size:1.3rem;font-weight:800;color:var(--gold-2)">{{ c.code }}</div><small class="muted">{{ c.event.name }}</small></div>{% endfor %}</div></section>{% endif %}
+<h2 style="margin-bottom:12px">Registered sessions</h2>
+<section id="my-sessions" class="grid g2" aria-live="polite"></section>
+<h2 style="margin:28px 0 12px">Open for registration</h2>
+{% if available %}<section class="grid g3">
+  {% for s in available %}<article class="glass session-card reveal" style="--i:{{ loop.index0 }}"><h3>{{ s.title }}</h3><div class="meta">{{ s.event }} · {{ s.starts_at }}{% if s.room %} · {{ s.room }}{% endif %}</div>
+    <div class="bar {% if s.state=='full' %}full{% endif %}"><i data-bar="{{ [s.fill_pct,100]|min / 100 }}"></i></div><div class="nums"><span>{{ s.registered }} registered</span><span>{{ s.capacity }} seats</span></div>
+    <form method="post" action="{{ url_for('participant.register', session_id=s.id) }}" style="margin-top:12px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn primary sm" type="submit">Register</button></form></article>{% endfor %}
+</section>{% else %}<div class="glass card">{{ empty("You're all set", "No other sessions are open right now.") }}</div>{% endif %}
+{% endblock %}
